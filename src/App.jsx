@@ -1,114 +1,138 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import {
-  Search,
-  CalendarDays,
-  MapPin,
-  Users,
-  ArrowRight,
-  Code2,
-  Sparkles,
-  Menu,
-  X,
-  Plus,
-  Trophy,
-  Zap,
+  Users, CalendarDays, Search, Plus, MapPin, ArrowRight,
+  Menu, X, UserPlus, Sparkles, RefreshCw
 } from "lucide-react";
 
-const events = [
-  {
-    title: "HackVerse 2027",
-    category: "Hackathon",
-    date: "Jan 18–19, 2027",
-    location: "Chennai",
-    participants: "120+ participants",
-    color: "from-teal-500 to-cyan-600",
-    icon: Code2,
-  },
-  {
-    title: "AI Innovation Workshop",
-    category: "Workshop",
-    date: "Jan 22, 2027",
-    location: "Online",
-    participants: "80+ participants",
-    color: "from-blue-600 to-cyan-500",
-    icon: Sparkles,
-  },
-  {
-    title: "CodeSprint Challenge",
-    category: "Competition",
-    date: "Jan 28, 2027",
-    location: "Bangalore",
-    participants: "200+ participants",
-    color: "from-cyan-600 to-sky-500",
-    icon: Trophy,
-  },
-];
-
-const teammates = [
-  {
-    name: "Alex Morgan",
-    role: "Frontend Developer",
-    skills: ["React", "JavaScript", "CSS"],
-    initials: "AM",
-    color: "bg-teal-500",
-  },
-  {
-    name: "Sarah Chen",
-    role: "UI/UX Designer",
-    skills: ["Figma", "UI Design", "Prototyping"],
-    initials: "SC",
-    color: "bg-cyan-600",
-  },
-  {
-    name: "Ryan Patel",
-    role: "AI/ML Developer",
-    skills: ["Python", "Machine Learning", "SQL"],
-    initials: "RP",
-    color: "bg-blue-600",
-  },
-];
+const API = "http://127.0.0.1:8000";
 
 function App() {
+  const [events, setEvents] = useState([]);
+  const [students, setStudents] = useState([]);
   const [search, setSearch] = useState("");
-  const [activeTab, setActiveTab] = useState("All");
+  const [category, setCategory] = useState("All");
+  const [showProfileForm, setShowProfileForm] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [loadingEvents, setLoadingEvents] = useState(true);
+  const [loadingStudents, setLoadingStudents] = useState(true);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    skills: "",
+    interests: "",
+    bio: ""
+  });
+
+  const categories = ["All", "Hackathon", "Workshop", "Competition"];
+
+  const loadEvents = async () => {
+    setLoadingEvents(true);
+    try {
+      const res = await axios.get(`${API}/events`);
+      setEvents(res.data);
+    } catch {
+      setError("Could not load events. Please check the backend.");
+    } finally {
+      setLoadingEvents(false);
+    }
+  };
+
+  const loadStudents = async () => {
+    setLoadingStudents(true);
+    try {
+      const res = await axios.get(`${API}/students`);
+      setStudents(res.data);
+    } catch {
+      setError("Could not load student profiles.");
+    } finally {
+      setLoadingStudents(false);
+    }
+  };
+
+  useEffect(() => {
+    loadEvents();
+    loadStudents();
+  }, []);
 
   const filteredEvents = events.filter((event) => {
-    const matchesSearch =
-      event.title.toLowerCase().includes(search.toLowerCase()) ||
-      event.location.toLowerCase().includes(search.toLowerCase());
+    const text = `${event.title} ${event.location} ${event.description}`.toLowerCase();
+    const matchesSearch = text.includes(search.toLowerCase());
+    const matchesCategory =
+      category === "All" ||
+      event.category?.toLowerCase() === category.toLowerCase();
 
-    const matchesTab =
-      activeTab === "All" || event.category === activeTab;
-
-    return matchesSearch && matchesTab;
+    return matchesSearch && matchesCategory;
   });
+
+  const filteredStudents = students.filter((student) => {
+    const text = `${student.name} ${student.skills} ${student.interests}`.toLowerCase();
+    return text.includes(search.toLowerCase());
+  });
+
+  const handleProfileSubmit = async (e) => {
+    e.preventDefault();
+    setMessage("");
+
+    try {
+      const res = await axios.post(`${API}/students`, form);
+      setStudents((prev) => [...prev, res.data]);
+      setForm({
+        name: "",
+        email: "",
+        skills: "",
+        interests: "",
+        bio: ""
+      });
+      setShowProfileForm(false);
+      setMessage("Profile created successfully!");
+    } catch (err) {
+      setMessage(err.response?.data?.detail || "Could not create profile.");
+    }
+  };
+
+  const handleConnect = async (studentId) => {
+    setMessage("");
+
+    try {
+      await axios.post(`${API}/team-requests`, {
+        student_id: 1,
+        message: `I would like to connect with student ID ${studentId} for collaboration.`
+      });
+
+      setMessage("Team request submitted successfully!");
+    } catch (err) {
+      setMessage(err.response?.data?.detail || "Could not submit team request.");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#080D18] text-white">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#080D18]/90 backdrop-blur-xl">
+
+      {/* NAVBAR */}
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#080D18]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <a href="#" className="text-2xl font-bold tracking-tight">
+          <a href="#home" className="text-2xl font-bold">
             Campus<span className="text-teal-400">Crew.</span>
           </a>
 
-          <div className="hidden items-center gap-9 text-sm text-slate-300 md:flex">
-            <a href="#home" className="transition hover:text-teal-400">Home</a>
-            <a href="#events" className="transition hover:text-teal-400">Explore Events</a>
-            <a href="#teammates" className="transition hover:text-teal-400">Find Teammates</a>
-            <a href="#about" className="transition hover:text-teal-400">About</a>
+          <div className="hidden items-center gap-8 text-sm text-slate-300 md:flex">
+            <a href="#home" className="hover:text-teal-400">Home</a>
+            <a href="#events" className="hover:text-teal-400">Explore Events</a>
+            <a href="#students" className="hover:text-teal-400">Find Teammates</a>
+            <a href="#about" className="hover:text-teal-400">About</a>
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
-            <button className="rounded-xl px-4 py-2 text-sm text-slate-300 hover:text-white">
-              Log in
-            </button>
-            <button className="rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-teal-400">
-              Join CampusCrew
-            </button>
-          </div>
+          <button
+            onClick={() => setShowProfileForm(true)}
+            className="hidden rounded-xl bg-teal-500 px-5 py-3 font-semibold text-slate-950 md:block"
+          >
+            Join CampusCrew
+          </button>
 
           <button
             className="md:hidden"
@@ -120,310 +144,307 @@ function App() {
         </div>
 
         {mobileMenu && (
-          <div className="flex flex-col gap-4 border-t border-white/10 px-6 py-5 text-slate-300 md:hidden">
-            <a href="#home" onClick={() => setMobileMenu(false)}>Home</a>
-            <a href="#events" onClick={() => setMobileMenu(false)}>Explore Events</a>
-            <a href="#teammates" onClick={() => setMobileMenu(false)}>Find Teammates</a>
-            <a href="#about" onClick={() => setMobileMenu(false)}>About</a>
+          <div className="flex flex-col gap-4 border-t border-white/10 px-6 py-5 md:hidden">
+            <a onClick={() => setMobileMenu(false)} href="#home">Home</a>
+            <a onClick={() => setMobileMenu(false)} href="#events">Explore Events</a>
+            <a onClick={() => setMobileMenu(false)} href="#students">Find Teammates</a>
+            <a onClick={() => setMobileMenu(false)} href="#about">About</a>
           </div>
         )}
       </nav>
 
-      {/* Hero */}
-      <section id="home" className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-teal-500/15 blur-[120px]" />
-        <div className="pointer-events-none absolute right-0 top-20 h-80 w-80 rounded-full bg-cyan-500/10 blur-[120px]" />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 py-24 md:grid-cols-2 md:py-32">
+      {/* HERO */}
+      <section id="home" className="px-6 py-24 md:py-32">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
           <div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-400/10 px-4 py-2 text-sm text-teal-300">
-              <Sparkles size={16} />
-              Your student opportunity hub
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-teal-400/20 bg-teal-400/10 px-4 py-2 text-sm text-teal-300">
+              <Sparkles size={16} /> Your campus. Your community.
             </div>
 
-            <h1 className="max-w-2xl text-5xl font-bold leading-tight tracking-tight md:text-7xl">
-              Find your next
-              <span className="block bg-gradient-to-r from-teal-400 to-cyan-400 bg-clip-text text-transparent">
-                big opportunity.
-              </span>
+            <h1 className="text-5xl font-bold leading-tight md:text-7xl">
+              Discover Events.
+              <br />
+              Find <span className="text-teal-400">Teammates.</span>
+              <br />
+              Build Together.
             </h1>
 
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-400">
-              Discover hackathons, workshops and competitions.
-              Find like-minded teammates and turn your ideas into reality.
+              Discover opportunities, connect with talented students
+              and turn your ideas into amazing projects.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
-              <a
-                href="#events"
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-6 py-4 font-semibold text-slate-950 transition hover:-translate-y-1 hover:bg-teal-400"
-              >
+              <a href="#events" className="flex items-center gap-2 rounded-xl bg-teal-500 px-7 py-4 font-semibold text-slate-950">
                 Explore Events <ArrowRight size={18} />
               </a>
-
-              <a
-                href="#teammates"
-                className="rounded-xl border border-white/15 px-6 py-4 font-semibold transition hover:border-teal-400 hover:bg-white/5"
-              >
+              <a href="#students" className="rounded-xl border border-white/15 px-7 py-4 font-semibold">
                 Find Teammates
               </a>
             </div>
 
-            <div className="mt-12 flex flex-wrap gap-10">
+            <div className="mt-12 flex gap-12">
               <div>
-                <p className="text-3xl font-bold">50+</p>
-                <p className="mt-1 text-sm text-slate-500">Opportunities</p>
+                <p className="text-3xl font-bold text-teal-400">{events.length}</p>
+                <p className="text-sm text-slate-500">Events</p>
               </div>
               <div>
-                <p className="text-3xl font-bold">200+</p>
-                <p className="mt-1 text-sm text-slate-500">Student profiles</p>
+                <p className="text-3xl font-bold text-teal-400">{students.length}</p>
+                <p className="text-sm text-slate-500">Students</p>
               </div>
               <div>
-                <p className="text-3xl font-bold">20+</p>
-                <p className="mt-1 text-sm text-slate-500">Communities</p>
+                <p className="text-3xl font-bold text-teal-400">24/7</p>
+                <p className="text-sm text-slate-500">Discover</p>
               </div>
             </div>
           </div>
 
-          {/* Hero visual */}
-          <div className="relative mx-auto w-full max-w-lg">
-            <div className="absolute inset-0 rounded-full bg-teal-500/15 blur-3xl" />
-            <div className="relative rounded-3xl border border-white/10 bg-gradient-to-br from-[#14232D] to-[#101B2A] p-6 shadow-2xl shadow-teal-950/40">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-400">Your next opportunity</p>
-                  <h3 className="mt-1 text-xl font-bold">Build something amazing</h3>
-                </div>
-                <div className="rounded-xl bg-teal-500/15 p-3 text-teal-300">
-                  <Zap size={25} />
-                </div>
-              </div>
+          <div className="rounded-3xl border border-white/10 bg-[#111827] p-7">
+            <p className="text-sm text-slate-400">Discover opportunities</p>
+            <h2 className="mb-6 mt-1 text-2xl font-bold">What's happening?</h2>
 
-              <div className="mt-7 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 p-6 text-slate-950">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white/20 px-3 py-1 text-xs">Featured event</span>
-                  <Sparkles size={22} />
-                </div>
-                <h3 className="mt-8 text-3xl font-bold">Hackathon 2027</h3>
-                <p className="mt-2 text-sm text-slate-900/80">
-                  Ideas meet innovation. Find your crew.
+            {events.slice(0, 2).map((event) => (
+              <div key={event.id} className="mb-4 rounded-2xl bg-[#1E293B] p-5">
+                <span className="text-xs font-semibold text-teal-400">{event.category}</span>
+                <h3 className="mt-2 text-lg font-bold">{event.title}</h3>
+                <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
+                  <MapPin size={15} /> {event.location}
                 </p>
-                <div className="mt-6 flex items-center gap-2 text-sm">
-                  <CalendarDays size={16} /> January 2027
-                </div>
               </div>
+            ))}
 
-              <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                <div className="flex items-center justify-between">
-                  <p className="font-semibold">Find your teammates</p>
-                  <Users className="text-teal-400" />
-                </div>
-                <div className="mt-5 flex items-center">
-                  {teammates.map((person) => (
-                    <div
-                      key={person.initials}
-                      className={`-ml-2 flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#14232D] ${person.color} text-xs font-bold first:ml-0`}
-                    >
-                      {person.initials}
-                    </div>
-                  ))}
-                  <span className="ml-4 text-sm text-slate-400">
-                    Collaborate and create
-                  </span>
-                </div>
-              </div>
-            </div>
+            {events.length === 0 && (
+              <p className="text-slate-400">No events available yet.</p>
+            )}
+
+            <a href="#events" className="mt-3 flex items-center gap-2 text-sm text-teal-400">
+              View all events <ArrowRight size={16} />
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Events */}
-      <section id="events" className="bg-[#111827] py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+      {/* EVENTS */}
+      <section id="events" className="bg-[#111827] px-6 py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-400">
-                Discover opportunities
-              </p>
-              <h2 className="mt-3 text-3xl font-bold md:text-4xl">
-                Explore upcoming events
-              </h2>
+              <p className="font-semibold text-teal-400">DISCOVER</p>
+              <h2 className="mt-3 text-4xl font-bold">Explore Events</h2>
               <p className="mt-3 text-slate-400">
-                Find your next hackathon, workshop or competition.
+                Find hackathons, workshops and competitions.
               </p>
             </div>
-            <a href="#events" className="flex items-center gap-2 text-sm text-teal-400 hover:text-teal-300">
-              Explore all <ArrowRight size={16} />
-            </a>
+
+            <button onClick={loadEvents} className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3">
+              <RefreshCw size={16} /> Refresh
+            </button>
           </div>
 
-          {/* Search and filters */}
-          <div className="mt-10 flex flex-col gap-4 md:flex-row">
-            <div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4">
-              <Search className="text-slate-500" size={20} />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search events or locations..."
-                className="w-full bg-transparent py-4 text-sm outline-none placeholder:text-slate-500"
-              />
-            </div>
+          <div className="mt-9 flex items-center gap-3 rounded-xl border border-white/10 bg-[#080D18] px-4">
+            <Search className="text-slate-500" size={19} />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search events or students..."
+              className="w-full bg-transparent py-4 text-white outline-none"
+            />
+          </div>
 
-            <div className="flex flex-wrap gap-2">
-              {["All", "Hackathon", "Workshop", "Competition"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`rounded-xl px-4 py-3 text-sm transition ${
-                    activeTab === tab
-                      ? "bg-teal-500 text-slate-950"
-                      : "border border-white/10 text-slate-400 hover:border-teal-400"
-                  }`}
-                >
-                  {tab}
-                </button>
+          <div className="mt-5 flex flex-wrap gap-3">
+            {categories.map((item) => (
+              <button
+                key={item}
+                onClick={() => setCategory(item)}
+                className={`rounded-full px-5 py-2 text-sm ${
+                  category === item
+                    ? "bg-teal-500 text-slate-950"
+                    : "border border-white/10 text-slate-300"
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          {loadingEvents ? (
+            <p className="py-16 text-center text-slate-400">Loading events...</p>
+          ) : filteredEvents.length === 0 ? (
+            <p className="py-16 text-center text-slate-400">No matching events found.</p>
+          ) : (
+            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredEvents.map((event) => (
+                <article key={event.id} className="rounded-2xl border border-white/10 bg-[#1E293B] p-6">
+                  <span className="rounded-full bg-teal-400/10 px-3 py-1 text-xs font-semibold text-teal-400">
+                    {event.category}
+                  </span>
+                  <h3 className="mt-5 text-xl font-bold">{event.title}</h3>
+                  <p className="mt-3 text-sm leading-6 text-slate-400">{event.description}</p>
+
+                  <div className="mt-5 space-y-3 text-sm text-slate-400">
+                    <p className="flex items-center gap-2"><MapPin size={16} />{event.location}</p>
+                    <p className="flex items-center gap-2"><CalendarDays size={16} />{event.event_date}</p>
+                  </div>
+
+                  {event.registration_link && (
+                    <a
+                      href={event.registration_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-6 flex justify-center gap-2 rounded-xl bg-teal-500 px-4 py-3 font-semibold text-slate-950"
+                    >
+                      Register Now <ArrowRight size={17} />
+                    </a>
+                  )}
+                </article>
               ))}
             </div>
-          </div>
-
-          {/* Event cards */}
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredEvents.map((event) => {
-              const EventIcon = event.icon;
-
-              return (
-                <article
-                  key={event.title}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-[#1E293B] transition hover:-translate-y-2 hover:border-teal-400/50"
-                >
-                  <div className={`flex h-44 items-center justify-center bg-gradient-to-br ${event.color}`}>
-                    <EventIcon size={64} className="text-white/90 transition group-hover:scale-110" />
-                  </div>
-
-                  <div className="p-6">
-                    <span className="rounded-full bg-teal-500/15 px-3 py-1 text-xs font-medium text-teal-300">
-                      {event.category}
-                    </span>
-                    <h3 className="mt-4 text-xl font-bold">{event.title}</h3>
-
-                    <div className="mt-5 space-y-3 text-sm text-slate-400">
-                      <p className="flex items-center gap-2">
-                        <CalendarDays size={16} /> {event.date}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <MapPin size={16} /> {event.location}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <Users size={16} /> {event.participants}
-                      </p>
-                    </div>
-
-                    <button className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl border border-teal-400/30 py-3 text-sm font-semibold text-teal-300 transition hover:bg-teal-500 hover:text-slate-950">
-                      View Details <ArrowRight size={16} />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {filteredEvents.length === 0 && (
-            <p className="mt-10 text-center text-slate-400">
-              No events found. Try another search.
-            </p>
           )}
         </div>
       </section>
 
-      {/* Teammates */}
-      <section id="teammates" className="py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-wrap items-end justify-between gap-6">
+      {/* STUDENTS */}
+      <section id="students" className="px-6 py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-teal-400">
-                Build your crew
-              </p>
-              <h2 className="mt-3 text-3xl font-bold md:text-4xl">
-                Meet your future teammates
-              </h2>
+              <p className="font-semibold text-teal-400">COLLABORATE</p>
+              <h2 className="mt-3 text-4xl font-bold">Find Your Teammates</h2>
               <p className="mt-3 text-slate-400">
-                Find students who share your ambition and complement your skills.
+                Connect with students who share your interests.
               </p>
             </div>
-            <button className="flex items-center gap-2 rounded-xl bg-white/5 px-5 py-3 text-sm font-semibold transition hover:bg-teal-500 hover:text-slate-950">
-              View all students <ArrowRight size={16} />
+
+            <button
+              onClick={() => setShowProfileForm(true)}
+              className="flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 font-semibold text-slate-950"
+            >
+              <Plus size={18} /> Create Your Profile
             </button>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {teammates.map((person) => (
-              <div
-                key={person.initials}
-                className="rounded-2xl border border-white/10 bg-[#111827] p-6 transition hover:border-teal-400/50"
-              >
-                <div className="flex items-center gap-4">
-                  <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${person.color} text-lg font-bold`}>
-                    {person.initials}
+          {loadingStudents ? (
+            <p className="py-16 text-center text-slate-400">Loading students...</p>
+          ) : filteredStudents.length === 0 ? (
+            <p className="py-16 text-center text-slate-400">
+              No student profiles found. Create the first profile!
+            </p>
+          ) : (
+            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredStudents.map((student) => (
+                <article key={student.id} className="rounded-2xl border border-white/10 bg-[#111827] p-6">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-400/10 text-2xl font-bold text-teal-400">
+                      {student.name?.charAt(0)?.toUpperCase() || "S"}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold">{student.name}</h3>
+                      <p className="text-sm text-slate-400">{student.email}</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-bold">{person.name}</h3>
-                    <p className="mt-1 text-sm text-slate-400">{person.role}</p>
-                  </div>
-                </div>
 
-                <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Skills
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {person.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-lg bg-teal-500/10 px-3 py-2 text-xs text-teal-300"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
+                  <p className="mt-5 text-sm leading-6 text-slate-400">
+                    {student.bio || "Student looking to collaborate and build projects."}
+                  </p>
 
-                <button className="mt-7 w-full rounded-xl border border-white/10 py-3 text-sm font-semibold transition hover:border-teal-400 hover:bg-teal-500 hover:text-slate-950">
-                  Connect <ArrowRight size={15} className="ml-1 inline" />
-                </button>
-              </div>
-            ))}
-          </div>
+                  <p className="mb-2 mt-5 text-xs font-semibold uppercase text-teal-400">Skills</p>
+                  <p className="text-sm text-slate-300">{student.skills}</p>
 
-          <div className="mt-10 rounded-3xl border border-teal-400/20 bg-gradient-to-r from-teal-500/15 to-cyan-500/10 p-8 md:p-12">
-            <div className="flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
-              <div>
-                <h3 className="text-2xl font-bold md:text-3xl">
-                  Looking for a team?
-                </h3>
-                <p className="mt-3 max-w-xl text-slate-400">
-                  Share your skills, find collaborators and join your next big project.
-                </p>
-              </div>
-              <button className="flex shrink-0 items-center gap-2 rounded-xl bg-teal-500 px-6 py-4 font-semibold text-slate-950 transition hover:bg-teal-400">
-                Create Your Profile <Plus size={18} />
-              </button>
+                  <p className="mb-2 mt-4 text-xs font-semibold uppercase text-teal-400">Interests</p>
+                  <p className="text-sm text-slate-300">{student.interests || "Open to opportunities"}</p>
+
+                  <button
+                    onClick={() => handleConnect(student.id)}
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-teal-400/30 py-3 font-semibold text-teal-400"
+                  >
+                    <UserPlus size={17} /> Connect
+                  </button>
+                </article>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* Footer */}
-      <footer id="about" className="border-t border-white/10 bg-[#111827] py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-6 md:flex-row">
-          <div>
-            <a href="#" className="text-2xl font-bold">
-              Campus<span className="text-teal-400">Crew.</span>
-            </a>
-            <p className="mt-2 text-sm text-slate-500">
-              Discover Events. Find Teammates. Build Together.
-            </p>
+      {/* PROFILE FORM */}
+      {showProfileForm && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 p-4">
+          <div className="my-auto w-full max-w-xl rounded-3xl border border-white/10 bg-[#111827] p-7">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold text-teal-400">JOIN THE COMMUNITY</p>
+                <h2 className="mt-2 text-2xl font-bold">Create Your Profile</h2>
+              </div>
+              <button onClick={() => setShowProfileForm(false)} aria-label="Close form">
+                <X />
+              </button>
+            </div>
+
+            <form onSubmit={handleProfileSubmit} className="space-y-4">
+              <input required placeholder="Your name" value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full rounded-xl border border-white/10 bg-[#080D18] p-4 outline-none focus:border-teal-400" />
+
+              <input required type="email" placeholder="Email address" value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="w-full rounded-xl border border-white/10 bg-[#080D18] p-4 outline-none focus:border-teal-400" />
+
+              <input required placeholder="Skills (Python, React, UI/UX...)" value={form.skills}
+                onChange={(e) => setForm({ ...form, skills: e.target.value })}
+                className="w-full rounded-xl border border-white/10 bg-[#080D18] p-4 outline-none focus:border-teal-400" />
+
+              <input placeholder="Interests (Hackathons, AI, Web Development...)" value={form.interests}
+                onChange={(e) => setForm({ ...form, interests: e.target.value })}
+                className="w-full rounded-xl border border-white/10 bg-[#080D18] p-4 outline-none focus:border-teal-400" />
+
+              <textarea rows={3} placeholder="Tell us about yourself" value={form.bio}
+                onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                className="w-full resize-none rounded-xl border border-white/10 bg-[#080D18] p-4 outline-none focus:border-teal-400" />
+
+              <button type="submit" className="w-full rounded-xl bg-teal-500 p-4 font-bold text-slate-950">
+                Save Profile <ArrowRight className="ml-2 inline" size={18} />
+              </button>
+            </form>
           </div>
-          <p className="text-sm text-slate-500">
-            © 2026 CampusCrew. Built for student communities.
+        </div>
+      )}
+
+      {/* NOTIFICATION */}
+      {message && (
+        <div role="status" className="fixed bottom-6 right-6 z-[120] flex max-w-sm items-center gap-3 rounded-xl border border-teal-400/30 bg-[#111827] p-4 text-sm text-teal-300 shadow-xl">
+          <span>{message}</span>
+          <button onClick={() => setMessage("")} className="font-bold text-white">×</button>
+        </div>
+      )}
+
+      {/* ABOUT */}
+      <section id="about" className="border-t border-white/10 bg-[#111827] px-6 py-20">
+        <div className="mx-auto max-w-4xl text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-400/10 text-teal-400">
+            <Users size={28} />
+          </div>
+          <h2 className="mt-6 text-3xl font-bold">
+            Great things happen when students connect.
+          </h2>
+          <p className="mx-auto mt-5 max-w-2xl leading-7 text-slate-400">
+            CampusCrew brings opportunities and collaboration together in one place.
+            Discover events, share your skills and build something meaningful with fellow students.
           </p>
+          <button onClick={() => setShowProfileForm(true)}
+            className="mt-8 rounded-xl bg-teal-500 px-7 py-4 font-semibold text-slate-950">
+            Join CampusCrew
+          </button>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t border-white/10 px-6 py-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 md:flex-row">
+          <p className="text-lg font-bold text-white">
+            Campus<span className="text-teal-400">Crew.</span>
+          </p>
+          <p>Discover Events. Find Teammates. Build Together.</p>
+          <p>© 2026 CampusCrew. All rights reserved.</p>
         </div>
       </footer>
     </div>
