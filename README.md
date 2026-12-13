@@ -1,16 +1,86 @@
-# React + Vite
+# CampusCrew 🚀
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+### Discover Events. Find Teammates. Build Together.
 
-Currently, two official plugins are available:
+CampusCrew is a student collaboration platform designed to help students discover hackathons, workshops, competitions, and other tech events while connecting with like-minded students to build teams and work on projects together.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 💡 Problem Statement
 
-## React Compiler
+Students often miss hackathons, workshops, and technical events because information is scattered across different platforms. Finding teammates with complementary skills can also be challenging.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+CampusCrew aims to bring event discovery and student collaboration together in one platform.
 
-## Expanding the Oxlint configuration
+## ✨ Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- **Home Page:** Explore student opportunities.
+- **Explore Events:** Discover hackathons, workshops, and competitions.
+- **Event Details:** View event dates, locations, and participant information.
+- **Find Teammates:** Explore student profiles and technical skills.
+- **Student Collaboration:** Connect with students who share similar interests.
+- **Responsive UI:** Clean and modern user interface.
+
+## 🛠️ Tech Stack
+
+- React
+- Vite
+- JavaScript
+- CSS
+- Lucide React Icons
+
+## 📂 Project Structure
+
+```text
+CampusCrew/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+## ⚙️ Installation and Setup
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/ritu-4444/CampusCrew.git
+```
+
+2. Navigate to the project folder:
+
+```bash
+cd CampusCrew
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Start the development server:
+
+```bash
+npm run dev
+```
+
+5. Open the local URL shown in your terminal.
+
+## 🚧 Project Status
+
+Frontend development is completed. Backend integration and deployment are in progress.
+
+## 👩‍💻 Developed By
+
+**Ritu Shri**
+
+GitHub: [ritu-4444](https://github.com/ritu-4444)
+
+---
+
+*CampusCrew – Bringing student opportunities and collaborations together.*
