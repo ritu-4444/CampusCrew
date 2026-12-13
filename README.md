@@ -1,86 +1,160 @@
-# CampusCrew 🚀
+# CampusCrew – Discover Events. Find Teammates. Build Together.
 
-### Discover Events. Find Teammates. Build Together.
+CampusCrew is a full-stack student collaboration platform designed to help students discover hackathons, workshops, and competitions while connecting with like-minded students to build teams and work on projects together.
 
-CampusCrew is a student collaboration platform designed to help students discover hackathons, workshops, competitions, and other tech events while connecting with like-minded students to build teams and work on projects together.
+## Problem Statement
 
-## 💡 Problem Statement
+Students often miss valuable opportunities because event information is scattered across different platforms. Finding teammates with complementary skills is also challenging.
 
-Students often miss hackathons, workshops, and technical events because information is scattered across different platforms. Finding teammates with complementary skills can also be challenging.
+CampusCrew brings event discovery and student collaboration together in one platform.
 
-CampusCrew aims to bring event discovery and student collaboration together in one platform.
+## Features
 
-## ✨ Features
+- **Event Discovery:** Browse hackathons, workshops, and competitions.
+- **Event Search and Filtering:** Search events by title, location, and category.
+- **Student Profiles:** View student details, skills, interests, and bios.
+- **Find Teammates:** Discover students with similar interests and complementary skills.
+- **Team Requests:** Send requests to connect and collaborate with other students.
+- **Event Registration:** Access event registration links.
+- **Responsive Interface:** User-friendly interface with a midnight blue and teal theme.
 
-- **Home Page:** Explore student opportunities.
-- **Explore Events:** Discover hackathons, workshops, and competitions.
-- **Event Details:** View event dates, locations, and participant information.
-- **Find Teammates:** Explore student profiles and technical skills.
-- **Student Collaboration:** Connect with students who share similar interests.
-- **Responsive UI:** Clean and modern user interface.
+## Technology Stack
 
-## 🛠️ Tech Stack
-
+### Frontend
 - React
 - Vite
 - JavaScript
-- CSS
-- Lucide React Icons
+- Tailwind CSS
+- Lucide React
 
-## 📂 Project Structure
+### Backend
+- Python
+- FastAPI
+- SQLAlchemy
+- SQLite
+- Uvicorn
+
+## Project Structure
 
 ```text
 CampusCrew/
-├── public/
+│
+├── backend/
+│   ├── main.py
+│   ├── database.py
+│   └── models.py
+│
 ├── src/
 │   ├── assets/
 │   ├── App.jsx
 │   ├── App.css
 │   ├── index.css
 │   └── main.jsx
-├── index.html
+│
+├── public/
+├── requirements.txt
 ├── package.json
-└── vite.config.js
+├── vite.config.js
+├── index.html
+└── README.md
 ```
 
-## ⚙️ Installation and Setup
+## Installation and Setup
 
-1. Clone the repository:
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/ritu-4444/CampusCrew.git
-```
-
-2. Navigate to the project folder:
-
-```bash
 cd CampusCrew
 ```
 
-3. Install dependencies:
+### 2. Frontend Setup
+
+Install the dependencies:
 
 ```bash
 npm install
 ```
 
-4. Start the development server:
+Start the frontend development server:
 
 ```bash
 npm run dev
 ```
 
-5. Open the local URL shown in your terminal.
+Open the local URL shown in the terminal, usually:
 
-## 🚧 Project Status
+```text
+http://localhost:5173
+```
 
-Frontend development is completed. Backend integration and deployment are in progress.
+### 3. Backend Setup
 
-## 👩‍💻 Developed By
+Create a Python virtual environment:
 
-**Ritu Shri**
+```bash
+python -m venv venv
+```
 
-GitHub: [ritu-4444](https://github.com/ritu-4444)
+Activate it on Windows:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install backend dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the FastAPI server from the project root:
+
+```bash
+uvicorn main:app --reload --app-dir backend
+```
+
+Backend API:
+
+```text
+http://127.0.0.1:8000
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+**Note:** Run the frontend and backend in separate terminals.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API welcome message |
+| GET | `/health` | Health check |
+| GET | `/events` | Retrieve events |
+| POST | `/events` | Create an event |
+| GET | `/students` | Retrieve student profiles |
+| POST | `/students` | Create a student profile |
+| GET | `/team-requests` | Retrieve team requests |
+| POST | `/team-requests` | Create a team request |
+
+## Database
+
+CampusCrew uses SQLite with SQLAlchemy ORM to store event information, student profiles, and team requests.
+
+## Project Status
+
+- Frontend development completed.
+- FastAPI backend implemented.
+- SQLite database integration implemented.
+- Frontend and backend integration in progress.
+- Deployment pending.
+
+
 
 ---
 
-*CampusCrew – Bringing student opportunities and collaborations together.*
+*CampusCrew – Discover opportunities, connect with people, and build something together.*
